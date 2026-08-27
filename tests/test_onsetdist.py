@@ -2,6 +2,7 @@
 Tests for amads/time/onsetdist.py
 """
 
+<<<<<<< HEAD
 from math import floor
 
 import pytest
@@ -12,6 +13,15 @@ from amads.time.onsetdist import onset_distribution
 __author__ = "Anirudh Subramanian"
 
 
+=======
+import pytest
+
+from math import floor
+from amads.time.onsetdist import *
+
+__author__ = "Anirudh Subramanian"
+
+>>>>>>> 0184143 (Implemented onset distribution)
 def test_onsetdist_flooring():
     """Onsets that are between two divisions of a quarter note round down"""
 
@@ -31,13 +41,17 @@ def test_onsetdist_flooring():
     assert result.data[floor((n1.onset - m.onset) * n_divisions)] == 1
     assert result.data[floor((n2.onset - m.onset) * n_divisions)] == 1
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0184143 (Implemented onset distribution)
 def test_onsetdist_irregular_measures():
     """Tests that the distribution works when measures are of uneven lengths"""
 
     score = Score()
 
     m1 = Measure(parent=score, onset=1.0, duration=4.0)
+<<<<<<< HEAD
     n1 = Note(
         parent=m1, onset=4.0, duration=1.0
     )  # 3.0 quarters after start of measure
@@ -51,6 +65,15 @@ def test_onsetdist_irregular_measures():
     n3 = Note(
         parent=m3, onset=14.5, duration=0.5
     )  # 4.5 quarters after start of measure
+=======
+    n1 = Note(parent=m1, onset=4.0, duration=1.0) # 3.0 quarters after start of measure
+
+    m2 = Measure(parent=score, onset=6.0, duration=3.0)
+    n2 = Note(parent=m2, onset=7.25, duration=1.5) # 1.25 quarters after start of measure
+
+    m3 = Measure(parent=score, onset=10.0, duration=5.0)
+    n3 = Note(parent=m3, onset=14.5, duration=0.5) # 4.5 quarters after start of measure
+>>>>>>> 0184143 (Implemented onset distribution)
 
     n_divisions = 4
     result = onset_distribution(
@@ -59,6 +82,7 @@ def test_onsetdist_irregular_measures():
         divisions=n_divisions,
     )
 
+<<<<<<< HEAD
     assert (
         result.data[floor((n1.onset - m1.onset) * n_divisions)] == n1.duration
     )
@@ -69,6 +93,11 @@ def test_onsetdist_irregular_measures():
         result.data[floor((n3.onset - m3.onset) * n_divisions)] == n3.duration
     )
 
+=======
+    assert result.data[floor((n1.onset - m1.onset) * n_divisions)] == n1.duration
+    assert result.data[floor((n2.onset - m2.onset) * n_divisions)] == n2.duration
+    assert result.data[floor((n3.onset - m3.onset) * n_divisions)] == n3.duration
+>>>>>>> 0184143 (Implemented onset distribution)
 
 def test_onsetdist_tied():
     """Tests that tied notes are merged when calculating distribution"""
@@ -87,6 +116,7 @@ def test_onsetdist_tied():
         divisions=n_divisions,
     )
 
+<<<<<<< HEAD
     assert (
         result.data[round((n1.onset - m.onset) * n_divisions)]
         == n1.duration + n2.duration
@@ -108,3 +138,7 @@ def test_fails_on_flattened():
 
     with pytest.raises(ValueError):
         onset_distribution(score)
+=======
+    assert result.data[round((n1.onset - m.onset) * n_divisions)] == n1.tied_duration + n2.duration
+    assert result.data[round((n3.onset - m.onset) * n_divisions)] == 0
+>>>>>>> 0184143 (Implemented onset distribution)

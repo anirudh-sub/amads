@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 from fractions import Fraction
 
 from amads.core.basics import Note, Score
@@ -6,6 +7,15 @@ from amads.core.histogram import Histogram1D
 
 __author__ = "Anirudh Subramanian"
 
+=======
+from amads.core.basics import Note, Score, Measure
+from amads.core.distribution import Distribution
+from amads.core.histogram import Histogram1D
+
+from fractions import Fraction
+
+__author__ = "Anirudh Subramanian"
+>>>>>>> 0184143 (Implemented onset distribution)
 
 def onset_distribution(
     score: Score,
@@ -16,6 +26,7 @@ def onset_distribution(
     """
     Returns a distribution of onsets of Notes relative to the onset of
     their corresponding Measure.
+<<<<<<< HEAD
 
     If the onset of a Note falls between two divisions of a quarter note,
     it is rounded down to the nearest division of a quarter note (i.e.
@@ -24,6 +35,13 @@ def onset_distribution(
     relative to the start of that (incomplete) measure, which may not be
     the desired behavior.
 
+=======
+    
+    If the onset of a Note lies between two divisions of a quarter note,
+    the onset rounds down to the nearest division of a quarter note (i.e.
+    the floor of the onset time).
+    
+>>>>>>> 0184143 (Implemented onset distribution)
     Onsets are weighted by the duration of the corresponding Note because
     longer notes are better percieved by listeners (Thompson, 1994). Tied
     notes are merged into single notes, so a tied note only counts as one
@@ -43,17 +61,25 @@ def onset_distribution(
         onset time to.
     name : str
         The name of the Distribution (purely stylistic)
+<<<<<<< HEAD
 
+=======
+        
+>>>>>>> 0184143 (Implemented onset distribution)
     Returns
     -------
     Distribution
         containing and describing the distribution of note onsets.
+<<<<<<< HEAD
 
     Throws
     ------
     ValueError
         if the provided Score is flat (i.e. does not contain Measures)
 
+=======
+    
+>>>>>>> 0184143 (Implemented onset distribution)
     References
     ----------
     Thompson, W. F. (1994). Sensitivity to combinations of musical
@@ -61,9 +87,12 @@ def onset_distribution(
         pattern. Perception & Psychophysics, 56, 363-374.
     """
 
+<<<<<<< HEAD
     if score.is_flat():
         raise ValueError("Onset distribution requires full score.")
 
+=======
+>>>>>>> 0184143 (Implemented onset distribution)
     score = score.merge_tied_notes()
 
     num_bins = int(quarters_per_measure * divisions)
@@ -74,6 +103,7 @@ def onset_distribution(
     h = Histogram1D(
         bin_centers=boundaries[:-1],
         bin_boundaries=boundaries,
+<<<<<<< HEAD
         ignore_extrema=False,
     )
 
@@ -84,6 +114,15 @@ def onset_distribution(
         if m is not None:
             h.add_point(n.onset - m.onset, weight=n.duration)
 
+=======
+        ignore_extrema=False
+    )
+
+    for m in score.find_all(Measure):
+        for n in m.find_all(Note):
+            h.add_point(n.onset - m.onset, weight=n.duration)
+    
+>>>>>>> 0184143 (Implemented onset distribution)
     return Distribution(
         name=name,
         data=h.bins,
@@ -92,5 +131,10 @@ def onset_distribution(
         x_categories=boundaries[:-1],
         x_label="Location within measure (quarter notes)",
         y_categories=None,
+<<<<<<< HEAD
         y_label="Total duration (quarter notes)",
     )
+=======
+        y_label="Total duration (quarter notes)"
+    )
+>>>>>>> 0184143 (Implemented onset distribution)
