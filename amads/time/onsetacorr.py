@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import numpy as np
 
 from amads.core.basics import Note, Score
@@ -5,6 +6,14 @@ from amads.pitch.pcdist1 import duraccent
 
 __author__ = "Anirudh Subramanian"
 
+=======
+from amads.core.basics import Score, Note
+from amads.pitch.pcdist1 import duraccent
+
+import numpy as np
+
+__author__ = "Anirudh Subramanian"
+>>>>>>> 193d3f6 (Implemented onset autocorrelation & testers)
 
 def onset_autocorr(
     score: Score,
@@ -32,13 +41,21 @@ def onset_autocorr(
     max_lag : int
         The maximum time lag, in quarter notes, for autocorrelation
         (inclusive)
+<<<<<<< HEAD
 
+=======
+    
+>>>>>>> 193d3f6 (Implemented onset autocorrelation & testers)
     Return
     ------
     list[int]
         Autocorrelation values at time lag 0, ... `max_lag` in steps of
         `division`
+<<<<<<< HEAD
 
+=======
+    
+>>>>>>> 193d3f6 (Implemented onset autocorrelation & testers)
     References
     ----------
     Brown, J. (1992). Determination of meter of musical scores by
@@ -63,6 +80,7 @@ def onset_autocorr(
         index = round(n.onset * divisions)
         time_series[index] += duraccent(n)
 
+<<<<<<< HEAD
     autocorr = np.correlate(time_series, time_series, mode="full")
     mid = autocorr.size // 2
     autocorr = autocorr[
@@ -72,3 +90,12 @@ def onset_autocorr(
     autocorr = autocorr.tolist()
 
     return autocorr
+=======
+    autocorr = np.correlate(time_series, time_series, mode='full')
+    mid = autocorr.size // 2
+    autocorr = autocorr[mid : mid + max_lag * divisions + 1] # max_lag is inclusive
+    autocorr = autocorr / autocorr[0] # normalize
+    autocorr = autocorr.tolist()
+
+    return autocorr
+>>>>>>> 193d3f6 (Implemented onset autocorrelation & testers)
