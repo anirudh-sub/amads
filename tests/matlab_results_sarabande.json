@@ -255,6 +255,7 @@
     1.3666397770281831,
     0.28867513459481292,
     0.520126331736996,
+<<<<<<< HEAD
     0.53241390564966828
   ],
   "meter_default": 2,
@@ -271,6 +272,9 @@
     5,
     3,
     4
+=======
+    0.5324139056496683
+>>>>>>> cfc37f2 (Incorporated onsetacorr sarabande test results into matlab results json)
   ],
   "onset_autocorr": [
         1.000000,
