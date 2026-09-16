@@ -117,6 +117,7 @@ def test_onsetdist_tied():
     )
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     assert (
         result.data[round((n1.onset - m.onset) * n_divisions)]
         == n1.duration + n2.duration
@@ -142,3 +143,7 @@ def test_fails_on_flattened():
     assert result.data[round((n1.onset - m.onset) * n_divisions)] == n1.tied_duration + n2.duration
     assert result.data[round((n3.onset - m.onset) * n_divisions)] == 0
 >>>>>>> 0184143 (Implemented onset distribution)
+=======
+    assert result.data[round((n1.onset - m.onset) * n_divisions)] == n1.duration + n2.duration
+    assert result.data[round((n3.onset - m.onset) * n_divisions)] == 0
+>>>>>>> e0dbe72 (Fixed tied notes issue in onsetdist; Updated all.py and distribution.py)

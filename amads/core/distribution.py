@@ -136,7 +136,11 @@ class Distribution:
             "symmetric_key_profile",
             "asymmetric_key_profile",
             "root_support_weights",
+<<<<<<< HEAD
             "onset_within_measure",
+=======
+            "onset_within_measure"
+>>>>>>> e0dbe72 (Fixed tied notes issue in onsetdist; Updated all.py and distribution.py)
         }
     )
 
