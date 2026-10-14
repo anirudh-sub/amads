@@ -37,9 +37,12 @@ def onset_distribution(
 
 =======
     
-    If the onset of a Note lies between two divisions of a quarter note,
-    the onset rounds down to the nearest division of a quarter note (i.e.
-    the floor of the onset time).
+    If the onset of a Note falls between two divisions of a quarter note,
+    it is rounded down to the nearest division of a quarter note (i.e.
+    the floor of the onset time). Becuase onsets are measured relative to
+    the start of each measure, onsets in a pickup measure are calculated
+    relative to the start of that (incomplete) measure, which may not be
+    the desired behavior.
     
 >>>>>>> 0184143 (Implemented onset distribution)
     Onsets are weighted by the duration of the corresponding Note because
@@ -79,7 +82,15 @@ def onset_distribution(
 
 =======
     
+<<<<<<< HEAD
 >>>>>>> 0184143 (Implemented onset distribution)
+=======
+    Throws
+    ------
+    ValueError
+        if the provided Score is flat (i.e. does not contain Measures)
+        
+>>>>>>> 8e7a311 (Clarified documentation for onsetdist.py; throws error if provided a flat score)
     References
     ----------
     Thompson, W. F. (1994). Sensitivity to combinations of musical
@@ -88,11 +99,17 @@ def onset_distribution(
     """
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     if score.is_flat():
         raise ValueError("Onset distribution requires full score.")
 
 =======
 >>>>>>> 0184143 (Implemented onset distribution)
+=======
+    if score.is_flat():
+        raise ValueError("Onset distribution requires full score.")
+
+>>>>>>> 8e7a311 (Clarified documentation for onsetdist.py; throws error if provided a flat score)
     score = score.merge_tied_notes()
 
     num_bins = int(quarters_per_measure * divisions)
@@ -119,10 +136,10 @@ def onset_distribution(
     )
 
     for n in score.find_all(Note):
-        m = n.parent
+        m = n.measure
         
         # discards Notes that are not contained within a Measure
-        if isinstance(m, Measure):
+        if m is not None:
             h.add_point(n.onset - m.onset, weight=n.duration)
     
 >>>>>>> 0184143 (Implemented onset distribution)
