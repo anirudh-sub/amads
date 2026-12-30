@@ -2,16 +2,15 @@
 
 __author__ = "Anirudh Subramanian"
 
-from amads.core.basics import Note # remove later
-
-from amads.io.pm_midi_import import pretty_midi_import
+from amads.core.basics import Note
 from amads.music import example
-
 from amads.io.readscore import read_score
-from tests.matlab_crosstesting_utils import load_json_results
-
 from amads.time.tempocurve import tempo_curve
 
+import pytest
+
+
+# result obtained from MIDI toolbox
 EXPECTED_TEMPO = [
     None,
     100,
@@ -31,6 +30,17 @@ EXPECTED_TEMPO = [
     110
 ]
 
+EXPECTED_TEMPO_BREAKPOINTS = [
+    (0, 100),
+    (1.8, 110),
+    (3.43636364, 90),
+    (5.43636364, 120),
+    (6.93636364, 100),
+    (8.13636364, 110)
+]
+
+
+# result obtained from MIDI toolbox
 EXPECTED_TEMPOCHANGE = [
     None,
     120,
@@ -43,23 +53,46 @@ EXPECTED_TEMPOCHANGE = [
     60
 ]
 
+EXPECTED_TEMPOCHANGE_BREAKPOINTS = [(0, 120), (2, 60)]
+
 def test_tempocurve_tempo():
-    """Tests tempocurve on the sarabande track"""
+    """Tests tempocurve on tempo.mid"""
 
     score = read_score(example.fullpath("midi/tempo.mid"), "midi")
 
-    # there is an issue in the the thousanths place for the onsets of tempo.mid,
-    # so we round them to get the intended value
+    # there is an issue in reading the thousanths place for the onsets of
+    # tempo.mid, so we round here to get the intended value as in the MIDI
     for x in score.find_all(Note):
         x.onset = round(x.onset)
 
-    tc = tempo_curve(score)
-    assert tc == EXPECTED_TEMPO # number precision is bad
+    list_form = tempo_curve(score, format="miditoolbox_compatible")
+    breakpoint_form = tempo_curve(score, format="breakpoints")
+    _ = tempo_curve(score)
+    attribute_form = [note.get("tempo") for note in score.list_all(Note)]
+
+    print(breakpoint_form)
+
+    assert EXPECTED_TEMPO == pytest.approx(list_form, abs=0.001)
+    assert EXPECTED_TEMPO == pytest.approx(attribute_form, abs=0.001)
+
+    assert len(EXPECTED_TEMPO_BREAKPOINTS) == len(breakpoint_form)
+    for expected, actual in zip(EXPECTED_TEMPO_BREAKPOINTS, breakpoint_form):
+        assert actual == pytest.approx(expected, abs=0.001)
+
 
 def test_tempocurve_tempochange():
-    """Tests tempocurve on the sarabande track"""
+    """Tests tempocurve on the tempochange.mid"""
 
     score = read_score(example.fullpath("midi/tempochange.mid"), "midi")
 
-    tc = tempo_curve(score)
-    assert tc == EXPECTED_TEMPOCHANGE
+    list_form = tempo_curve(score, format="miditoolbox_compatible")
+    breakpoint_form = tempo_curve(score, format="breakpoints")
+    _ = tempo_curve(score)
+    attribute_form = [note.get("tempo") for note in score.list_all(Note)]
+
+    assert EXPECTED_TEMPOCHANGE == pytest.approx(list_form, abs=0.001)
+    assert EXPECTED_TEMPOCHANGE == pytest.approx(attribute_form, abs=0.001)
+
+    assert len(EXPECTED_TEMPOCHANGE_BREAKPOINTS) == len(breakpoint_form)
+    for expected, actual in zip(EXPECTED_TEMPOCHANGE_BREAKPOINTS, breakpoint_form):
+        assert actual == pytest.approx(expected, abs=0.001)

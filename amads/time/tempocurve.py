@@ -1,50 +1,113 @@
-from amads.core.basics import Score
+from amads.core.basics import Note, Score
 
-import numpy as np
+import math
 
 __author__ = "Anirudh Subramanian"
 
-def tempo_curve(score: Score) -> list[float]:    
+def tempo_curve(score: Score, format: str | None=None) -> list[float | None] | list[tuple[float, float]] | None:
     """
-    Calculates the tempo curve based on onset times for each Note
+    Calculates the tempo curve for a score based on the onsets of its
+    notes.
 
-    Say something about ntoes with concurrent onsets
+    The tempo curve represents the tempo throughout a score, with a
+    tempo value calculated for each interonset interval (IOI). These
+    values are combined to form a continuous representation of
+    how the tempo changes throughout the score.
 
-    [finish this documentation]
-    
+    Pairs of notes with simultaneous onsets (IOI = 0) are assigned
+    the tempo of the preceding nonzero interonset interval, as no
+    tempo can be calculated from concurrent onsets.
+
+    The first element of the tempo curve will always be None,
+    consistent with the MIDI Toolbox implementation, as a singular
+    onset has no inherent tempo. It follows that notes that have
+    simultaneous onsets with the first note will also be assigned
+    a tempo of None.
+        
     Parameters
     ----------
     score : Score
         The score to compute the tempo curve of
+    format : str or None, optional
+        The format in which the tempo curve is returned. Defaults to
+        `None`, which assigns tempos as attributes on notes
     
-    Return 
-    ------
-    list[float]
-        Tempo curve of the score, containing the tempo of each note
+    Returns
+    -------
+    list[float | None] | list[tuple[float, float]] | None
+        Depends on the `format` parameter:
+        
+        - `"miditoolbox_compatible"`: A list containing the tempo (in
+          BPM) at each note onset. The first element is always
+          `None`.
+        
+        - `"breakpoints"`: A list of `(time, tempo)` tuples marking
+          each point at which the tempo changes. Times are in
+          seconds, and tempos are in BPM.
+        
+        - `"attribute"` or None (default): Assigns each tempo as an
+          attribute with the label `"tempo"` for each note in the
+          score. Returns `None`.
     """
 
-    # 1. Calculate the differences in onsets between adjacent notes, in beats and in seconds
-    score_seconds = score.copy()
-    score_seconds.convert_to_seconds()
-    notes_secs = score_seconds.get_sorted_notes()
-    notes_beats = score.get_sorted_notes()
+    VALID_FORMATS = ["miditoolbox_compatible", "breakpoints", "attribute"]
 
-    delta_secs = [notes_secs[i + 1].onset - notes_secs[i].onset for i in range(len(notes_secs) - 1)]
-    delta_beats = [notes_beats[i + 1].onset - notes_beats[i].onset for i in range(len(notes_beats) - 1)]
+    if format is not None and format not in VALID_FORMATS:
+        raise ValueError(f"{format} is not a recognized tempocurve return format.")
 
-    # 2. Identify the BPM of all segments (adjacent notes with non-overlapping onsets)
+    score.convert_to_seconds()
+
+    notes = score.list_all(Note)
+    note_times = [note.onset for note in notes]
+
+    score.convert_to_quarters()
+
+    if format == "miditoolbox_compatible":
+        tempo = []
+    if format == "breakpoints":
+        breakpoints = []
+
+    prev_note_tempo = None
+    prev_note = None
+    prev_time = None
     SECONDS_IN_MINUTE = 60
-    idx = [i for i in range(len(delta_secs)) if delta_secs[i] > 0]
-    bpm = [SECONDS_IN_MINUTE / (delta_secs[i] / delta_beats[i]) for i in idx]
 
-    # 3. Extrapolate the tempo of each pair of notes
-    tempo = np.zeros(len(delta_secs))
-    tempo[0] = bpm[0]
-    for i in range(len(bpm) - 1):
-        tempo[idx[i]:idx[i + 1]] = bpm[i]
-    tempo[idx[len(idx) - 1]:] = bpm[-1]
-    tempo = tempo.tolist()
-    tempo = [round(x, 3) for x in tempo]
-    tempo.insert(0, None)
+    for (note, time) in zip(notes, note_times):
+        # Find the tempo at the current note
+        if prev_note is None: # First note in a score has tempo None
+            note_tempo = None
+        else:
+            if math.isclose(time, prev_time, rel_tol=0, abs_tol=0.001):
+                note_tempo = prev_note_tempo
+            else:
+                elapsed_time = time - prev_time
+                elapsed_beats = note.onset - prev_note.onset
+                note_tempo = (SECONDS_IN_MINUTE / (elapsed_time / elapsed_beats))
 
-    return tempo
+        # Record the tempo of the current note
+        if format == "miditoolbox_compatible":
+            tempo.append(note_tempo)
+        elif format == "breakpoints":
+            tempo_started = ( # checks for None -> (some tempo)
+                prev_note_tempo is None and note_tempo is not None
+            )
+            tempo_changed = ( # checks for (some tempo) -> (other tempo)
+                prev_note_tempo is not None and note_tempo is not None and
+                not math.isclose(note_tempo, prev_note_tempo, rel_tol=0, abs_tol=0.001)
+            )
+
+            if tempo_started or tempo_changed:
+                breakpoints.append((prev_time, note_tempo))
+        elif format is None or format == "attribute":
+            note.set("tempo", note_tempo)
+
+        prev_note = note
+        prev_time = time
+        prev_note_tempo = note_tempo
+
+    if format == "miditoolbox_compatible":
+        return tempo
+    elif format == "breakpoints":
+        return breakpoints
+    elif format is None or format == "attribute":
+        return None
