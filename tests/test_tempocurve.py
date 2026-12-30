@@ -39,7 +39,6 @@ EXPECTED_TEMPO_BREAKPOINTS = [
     (8.13636364, 110)
 ]
 
-
 # result obtained from MIDI toolbox
 EXPECTED_TEMPOCHANGE = [
     None,
@@ -54,6 +53,7 @@ EXPECTED_TEMPOCHANGE = [
 ]
 
 EXPECTED_TEMPOCHANGE_BREAKPOINTS = [(0, 120), (2, 60)]
+
 
 def test_tempocurve_tempo():
     """Tests tempocurve on tempo.mid"""
@@ -96,3 +96,11 @@ def test_tempocurve_tempochange():
     assert len(EXPECTED_TEMPOCHANGE_BREAKPOINTS) == len(breakpoint_form)
     for expected, actual in zip(EXPECTED_TEMPOCHANGE_BREAKPOINTS, breakpoint_form):
         assert actual == pytest.approx(expected, abs=0.001)
+
+
+def test_tempocurve_invalid():
+    """Tests tempocurve on an invalid format"""
+
+    score = read_score(example.fullpath("midi/tempochange.mid"), "midi")
+    with pytest.raises(ValueError):
+        tempo_curve(score, format="invalid")

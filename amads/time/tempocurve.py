@@ -23,7 +23,7 @@ def tempo_curve(score: Score, format: str | None=None) -> list[float | None] | l
     onset has no inherent tempo. It follows that notes that have
     simultaneous onsets with the first note will also be assigned
     a tempo of None.
-        
+    
     Parameters
     ----------
     score : Score
